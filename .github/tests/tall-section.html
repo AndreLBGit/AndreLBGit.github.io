@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visibilidade de seções altas</title>
+<link rel="stylesheet" href="../../assets/index-BKNA49-p.css">
+<style>
+  nav { height: 110vh; }
+  /* No salto, entram 98 px na área observada, bem abaixo de 8% da lista. */
+  section { padding-top: calc(100vh - 146px); }
+  .timeline { height: 3336px; }
+  .pub-list { height: 3348px; }
+  output { position: fixed; top: 0; right: 0; }
+</style>
+<nav>
+  <a href="#a" data-nav="a">A</a>
+  <a href="#b" data-nav="b">B</a>
+</nav>
+<section id="a"><ol class="timeline"><li>Item A</li></ol></section>
+<section id="b"><ol class="pub-list"><li>Item B</li></ol></section>
+<output>...</output>
+<script>
+  let scriptError = false;
+  window.addEventListener("error", () => { scriptError = true; });
+  if (location.search === "?sem-observador") window.IntersectionObserver = undefined;
+</script>
+<script src="../../assets/index-D9SnkqPG.js"></script>
+<script>
+  const result = document.querySelector("output");
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  async function check() {
+    await frame();
+    await frame();
+    if (scriptError) throw new Error("Erro ao iniciar o script");
+    for (const section of document.querySelectorAll("section")) {
+      section.scrollIntoView({ behavior: "instant" });
+      const list = section.querySelector("ol");
+      const link = document.querySelector('[data-nav="' + section.id + '"]');
+      const active = () => !window.IntersectionObserver || link.classList.contains("ativa");
+      const visible = () => getComputedStyle(list).opacity === "1" && list.getBoundingClientRect().top < innerHeight;
+      const limit = performance.now() + 2000;
+      while ((!visible() || !active()) && performance.now() < limit) await frame();
+      if (!visible()) {
+        throw new Error("Lista invisível em #" + section.id);
+      }
+      if (!active()) {
+        throw new Error("Navegação inativa em #" + section.id);
+      }
+    }
+    result.value = "OK";
+  }
+  check().catch(error => {
+    result.value = error.message;
+    throw error;
+  });
+</script>
+</html>
