@@ -47,11 +47,17 @@ const botoes = document.querySelectorAll(".filter-btn");
 const itens = document.querySelectorAll(".pub-item");
 
 botoes.forEach((btn) => {
+  btn.setAttribute("aria-pressed", String(btn.classList.contains("ativo")));
   btn.addEventListener("click", () => {
     const ano = btn.dataset.ano;
-    botoes.forEach((b) => b.classList.toggle("ativo", b === btn));
+    botoes.forEach((b) => {
+      const ativo = b === btn;
+      b.classList.toggle("ativo", ativo);
+      b.setAttribute("aria-pressed", String(ativo));
+    });
     itens.forEach((item) => {
       const mostrar = ano === "todos" || item.dataset.ano === ano;
+      item.hidden = !mostrar;
       item.classList.toggle("oculto", !mostrar);
     });
   });
