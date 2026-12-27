@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Teste do filtro por ano</title>
+<div class="pub-filters" role="group" aria-label="Ano">
+  <button class="filter-btn ativo" data-ano="todos">Todos</button>
+  <button class="filter-btn" data-ano="2025">2025</button>
+  <button class="filter-btn" data-ano="2024">2024</button>
+  <button class="filter-btn" data-ano="2023">2023</button>
+  <button class="filter-btn" data-ano="2022">2022</button>
+</div>
+<ol class="pub-list"></ol>
+<output>...</output>
+<script>
+  const list = document.querySelector(".pub-list");
+  for (const year of [2025, 2024, 2024, 2024, 2024, 2023, 2023, 2023, 2023, 2022, 2022, 2022, 2022]) {
+    const row = document.createElement("li");
+    row.className = "pub-item";
+    row.dataset.ano = year;
+    row.textContent = year;
+    list.append(row);
+  }
+</script>
+<script src="../../assets/index-D9SnkqPG.js"></script>
+<script>
+  const buttons = document.querySelectorAll(".filter-btn");
+  const failures = [];
+  function check(year, css) {
+    const rows = [...list.children];
+    const expected = rows.filter(row => year === "todos" || row.dataset.ano === year);
+    const visible = rows.filter(row => row.getClientRects().length);
+    if (visible.length !== expected.length || visible.some((row, i) => row !== expected[i])) {
+      failures.push(css + " " + year + " " + visible.length + "/" + expected.length);
+    }
+    for (const row of rows) {
+      const hidden = !expected.includes(row);
+      if (row.hidden !== hidden || row.classList.contains("oculto") !== hidden) {
+        failures.push(css + " " + year + " hidden");
+        break;
+      }
+    }
+    for (const button of buttons) {
+      const active = button.dataset.ano === year;
+      if (button.classList.contains("ativo") !== active || button.getAttribute("aria-pressed") !== String(active)) {
+        failures.push(css + " " + year + " aria-pressed");
+        break;
+      }
+    }
+  }
+  function run(css) {
+    check("todos", css);
+    for (const year of ["2024", "2025", "2023", "2022", "todos", "2022", "2024", "todos"]) {
+      document.querySelector('.filter-btn[data-ano="' + year + '"]').click();
+      check(year, css);
+    }
+  }
+  run("sem CSS");
+  const style = document.createElement("link");
+  style.rel = "stylesheet";
+  style.href = "../../assets/index-BKNA49-p.css";
+  style.onload = () => {
+    run("com CSS");
+    document.querySelector("output").value = failures.length ? failures.join(", ") : "OK";
+    if (failures.length) throw new Error(failures.join(", "));
+  };
+  style.onerror = () => { throw new Error("CSS"); };
+  document.head.append(style);
+</script>
